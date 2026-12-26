@@ -75,12 +75,15 @@ else
   state="Signed with Developer ID (hardened runtime, secure timestamp). **Not notarized yet**: Gaea's own install path doesn't need it (it verifies the signature and launches with a launch requirement), but a zip side-loaded through a browser will be stopped by Gatekeeper."
   pre=(--prerelease)
 fi
+# check-plugin.sh skips the model where there is no graphics card, as on GitHub's machines: the notes say which it was.
+if grep -q " ran in " $DIST/check.log 2>/dev/null; then ran="and an MLX job on the GPU driven over GPP"; unrun=""
+else ran="and the worker's launch and hello over GPP"; unrun=" The machine that built this has no graphics card, so the model itself wasn't run there."; fi
 notes="$state
 
 - \`${ZIP:t}\` sha256 \`$sha\`
 - \`manifest.json\`: the bundle's sealed manifest (GPP v1)
 
-Checked before publishing: \`codesign --verify --strict --deep\`, the Developer ID requirement for team CFZS6RXUCP (the only team Gaea v1 trusts), and an MLX job on the GPU driven over GPP under \`Process.launchRequirement\` with every build folder hidden (\`scripts/check-plugin.sh\`)."
+Checked before publishing: \`codesign --verify --strict --deep\`, the Developer ID requirement for team CFZS6RXUCP (the only team Gaea v1 trusts), $ran under \`Process.launchRequirement\` with every build folder hidden (\`scripts/check-plugin.sh\`).$unrun"
 if gh release view $TAG >/dev/null 2>&1; then
   gh release upload $TAG $assets --clobber
   gh release edit $TAG --notes $notes ${pre:---prerelease=false}
